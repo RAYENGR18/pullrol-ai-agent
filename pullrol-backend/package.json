@@ -1,0 +1,19 @@
+{
+  "name": "pullrol-backend",
+  "version": "1.0.0",
+  "description": "Pullrol \u2014 AI-powered PR reviewer backend",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file=.env server-airia.js",
+    "dev": "node --env-file=.env --watch server-airia.js",
+    "status": "node --env-file=.env analyzer.js",
+    "test:api": "node --env-file=.env test-request.js",
+    "start:local": "node --env-file=.env server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.24.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}
