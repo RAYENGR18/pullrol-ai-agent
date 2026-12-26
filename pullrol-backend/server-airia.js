@@ -6,7 +6,18 @@ import { submitReview, getPullRequest, buildCommentLocation, ghPost, ghFetch } f
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
-app.use(cors());
+
+// This server acts with the user's GitHub token, so only the extension, which
+// runs on github.com pages, may call it from a browser. The CORS header alone
+// does not stop a request from being executed, so other origins are refused.
+const ALLOWED_ORIGIN = "https://github.com";
+app.use((req, res, next) => {
+  const { origin } = req.headers;
+  if (origin && origin !== ALLOWED_ORIGIN)
+    return res.status(403).json({ error: "Origin not allowed" });
+  next();
+});
+app.use(cors({ origin: ALLOWED_ORIGIN }));
 app.use(express.json({ limit: "4mb" }));
 
 // ── Health ─────────────────────────────────────────────────────────────────────
@@ -315,7 +326,8 @@ app.post("/analyze-and-review", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+// Listen on this computer only, not on the local network.
+app.listen(PORT, "127.0.0.1", () => {
   console.log("\n✅ Pullrol × Airia  →  http://localhost:" + PORT);
   console.log("   Airia   : " + (process.env.AIRIA_API_KEY ? "✅ agent configured" : "⚠️  using local LLM fallback"));
   console.log("   GitHub  : " + (process.env.GITHUB_TOKEN  ? "✅ token configured" : "❌ GITHUB_TOKEN not set"));
